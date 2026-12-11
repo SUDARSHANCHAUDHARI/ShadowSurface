@@ -7,7 +7,7 @@ from datetime import date, datetime
 
 def analyze_ssl(ssl: dict, today: date | None = None) -> list[dict]:
     """Return SSL expiry findings."""
-    if not ssl:
+    if not ssl or not ssl.get("expires_on"):
         return [{"kind": "ssl.missing", "severity": "high", "summary": "SSL metadata is missing.", "evidence": {}}]
     today = today or date.today()
     expires = datetime.fromisoformat(str(ssl.get("expires_on"))).date()

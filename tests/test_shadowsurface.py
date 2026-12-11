@@ -10,7 +10,7 @@ import unittest
 from datetime import date
 from pathlib import Path
 
-from apps.api.app.cli import analyze, triage_report
+from apps.api.app.cli import analyze, report, triage_report
 from apps.api.app.services.domain_scanner import load_scan
 from apps.api.app.services.ssl_checker import analyze_ssl
 
@@ -51,6 +51,21 @@ class ShadowSurfaceTests(unittest.TestCase):
 
         self.assertIn("ShadowSurface Triage", triage)
         self.assertIn("Renew and deploy", triage)
+
+    def test_reports_escape_scan_data(self) -> None:
+        scan = {
+            "domain": "evil.test\n# Injected <script>x</script>",
+            "ports": [{"port": 22, "open": True, "banner": "`|[x](http://evil)"}],
+            "ssl": {"expires_on": "2099-01-01"},
+        }
+        findings, summary = analyze(scan)
+        for text in (report(summary, findings), triage_report(summary, findings)):
+            self.assertNotIn("\n# Injected", text)
+            self.assertNotIn("<script>", text)
+        self.assertIn("\\`\\|\\[x\\]", report(summary, findings))
+
+    def test_ssl_without_expiry_is_missing(self) -> None:
+        self.assertEqual(analyze_ssl({"issuer": "x"})[0]["kind"], "ssl.missing")
 
 
 if __name__ == "__main__":

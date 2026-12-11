@@ -10,7 +10,10 @@ def analyze_ports(ports: list[dict]) -> list[dict]:
     """Return open port findings."""
     findings = []
     for item in ports:
-        port = int(item.get("port", 0))
+        try:
+            port = int(item.get("port", 0))
+        except (TypeError, ValueError):
+            continue  # malformed scan entry: skip rather than abort the whole scan
         if port in RISKY_PORTS and item.get("open", False):
             findings.append(
                 {

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -24,6 +25,12 @@ RECOMMENDED_ACTIONS = {
     "headers.csp_missing": "Add a Content-Security-Policy header appropriate for the application.",
     "headers.hsts_missing": "Enable Strict-Transport-Security after confirming HTTPS is stable.",
 }
+
+
+def md_escape(value: object) -> str:
+    """Escape scan-controlled text so it cannot inject Markdown or HTML into reports."""
+    text = re.sub(r"([\\`|\[\]<>&])", r"\\\1", str(value))
+    return text.replace("\r", " ").replace("\n", " ")
 
 
 def risk_level(score: int) -> str:
@@ -69,7 +76,7 @@ def report(summary: dict, findings: list[dict]) -> str:
     lines = [
         "# ShadowSurface Report",
         "",
-        f"- Domain: {summary['domain']}",
+        f"- Domain: {md_escape(summary['domain'])}",
         f"- Findings: {summary['findings']}",
         f"- Risk score: {summary['risk_score']}/100",
         f"- Risk level: {summary['risk_level']}",
@@ -86,7 +93,7 @@ def report(summary: dict, findings: list[dict]) -> str:
             "",
             f"- Severity: `{finding['severity']}`",
             f"- Type: `{finding['kind']}`",
-            f"- Evidence: `{json.dumps(finding.get('evidence', {}), sort_keys=True)}`",
+            f"- Evidence: {md_escape(json.dumps(finding.get('evidence', {}), sort_keys=True))}",
             f"- Recommended action: {finding['recommended_action']}",
             "",
         ])
@@ -97,7 +104,7 @@ def triage_report(summary: dict, findings: list[dict]) -> str:
     lines = [
         "# ShadowSurface Triage",
         "",
-        f"- Domain: {summary['domain']}",
+        f"- Domain: {md_escape(summary['domain'])}",
         f"- Risk level: {summary['risk_level']}",
         f"- Risk score: {summary['risk_score']}/100",
         "",

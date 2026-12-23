@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "shadowsurface"
-version = "1.0.0"
+version = "1.0.2"
 description = "Attack surface monitoring MVP for domains, SSL, ports, exposed admin paths, and subdomain risks"
 readme = "README.md"
 license = { file = "LICENSE" }

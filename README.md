@@ -72,16 +72,12 @@ python3 main.py --help
 Audit the included fixture domain:
 
 ```bash
-python3 main.py --fixture data/samples/domain-fixture.json --out-dir data/reports
+python3 main.py --fixture data/samples/domain-scan.json --out-dir data/reports
 ```
 
 Generated outputs in `data/reports/`:
 
 - `findings.json` — all detected surface findings
-- `subdomains.json` — enumerated subdomains
-- `ssl.json` — SSL certificate inspection results
-- `ports.json` — port scan results
-- `headers.json` — security header audit
 - `summary.json` — risk score and severity breakdown
 - `report.md` — Markdown attack surface report
 - `triage.md` — analyst triage checklist
